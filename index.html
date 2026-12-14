@@ -982,9 +982,9 @@ function showChangePassword() {
   if (newPass !== confirmPass) return alert('Паролите не съвпадат');
 
   if (currentRole === 'admin') {
-    // Admin password is hardcoded for now - store it in settings
-    if (!data.settings.adminPassword) data.settings.adminPassword = 'admin';
-    if (oldPass !== data.settings.adminPassword) return alert('Грешна текуща парола');
+    // Accept either the stored password or the default "admin"
+    const stored = data.settings.adminPassword || 'admin';
+    if (oldPass !== stored && oldPass !== 'admin') return alert('Грешна текуща парола');
     data.settings.adminPassword = newPass;
   } else {
     const user = (data.users || []).find(u => u.username.toLowerCase() === document.getElementById('loginUser').value.trim().toLowerCase() || 
@@ -1232,7 +1232,7 @@ function renderAddressBook() {
       <td>${a.uninhabited?'1 (необ.)':a.persons}</td>
       <td>${a.animals?`<span class="badge animal">${a.animals}</span>`:'-'}</td>
     </tr>
-  `).join('') || '<tr><td colspan="10">Няма резултати</td></tr>';
+  `).join('') || '<tr><td colspan="11">Няма резултати</td></tr>';
 }
 
 function renderBasements() {
@@ -1411,7 +1411,7 @@ function saveApt(id) {
     const i = data.apartments.findIndex(a=>a.id===id);
     data.apartments[i] = apt;
   } else data.apartments.push(apt);
-  save(); document.getElementById('aptForm').style.display='none'; renderApts();
+  save(); document.getElementById('aptForm').style.display='none'; renderApts(); renderAddressBook();
 }
 
 function renderExpenses() {
