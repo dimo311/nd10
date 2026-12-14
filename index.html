@@ -886,9 +886,12 @@ async function load() {
   } catch (e) {
     console.warn('Firebase недостъпен, ползвам локални данни', e);
   }
-  // Fallback to localStorage or default
+  // Fallback to localStorage only if it has real data (not empty)
   const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw) return JSON.parse(raw);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (parsed.apartments && parsed.apartments.length) return parsed;
+  }
   return getDefaultData();
 }
 function getDefaultData() {
@@ -2286,7 +2289,7 @@ function resetDatabase() {
   if (!confirm('Сигурен ли си? Това ще изтрие ВСИЧКИ данни (апартаменти, плащания, разходи, потребители и т.н.) и ще остави само админ акаунта.')) return;
   if (!confirm('Последно потвърждение: всички данни ще бъдат изтрити безвъзвратно!')) return;
   const adminPass = data.settings.adminPassword || 'admin';
-  data = {
+  const empty = {
     apartments: [],
     basements: [],
     charges: [],
@@ -2313,10 +2316,12 @@ function resetDatabase() {
       buildingAddress: '',
       buildingEntrance: ''
     },
-    openingApplied: false
+    openingApplied: false,
+    categories: ['Ток', 'Вода', 'Почистване', 'Асансьор', 'Ремонти', 'Други']
   };
-  save().then(() => {
-    localStorage.removeItem(STORAGE_KEY);
+  data = empty;
+  localStorage.removeItem(STORAGE_KEY);
+  DATA_DOC.set(empty).then(() => {
     alert('Базата е нулирана. Остава само админ акаунтът.');
     location.reload();
   }).catch(err => {
