@@ -127,17 +127,10 @@ button.btn.small { padding: 6px 12px; font-size: 0.85rem; }
 <div id="loginScreen">
   <div class="login-box">
     <h2>Вход в системата</h2>
-    <input type="text" id="loginUser" placeholder="Потребител" value="admin" onkeydown="if(event.key==='Enter') doLogin()">
-    <input type="password" id="loginPass" placeholder="Парола" value="admin" onkeydown="if(event.key==='Enter') doLogin()">
+    <input type="text" id="loginUser" placeholder="Потребител" onkeydown="if(event.key==='Enter') doLogin()">
+    <input type="password" id="loginPass" placeholder="Парола" onkeydown="if(event.key==='Enter') doLogin()">
     <button onclick="doLogin()">Вход</button>
-    <button onclick="clearLocalData()" style="background:#6b7280; margin-top:8px;">Изчисти всички данни</button>
-    <div class="demo-accounts">
-      <strong>Демо акаунти:</strong><br>
-      • admin / admin → Админ (пълен достъп)<br>
-      • owner / owner → Собственик (ап. 1)<br>
-      • tenant / tenant → Наемател (ап. 3)<br>
-      (можеш да създадеш още потребители от менюто „Потребители“)
-    </div>
+    <p style="margin-top:20px; font-size:0.85rem; color:#6b7280;">За достъп се свържете с домоуправителя</p>
   </div>
 </div>
 
@@ -206,17 +199,7 @@ button.btn.small { padding: 6px 12px; font-size: 0.85rem; }
       <div id="aptForm" style="display:none; margin-top:16px; background:#f9fafb; padding:20px; border-radius:var(--radius); border:1px solid var(--border);"></div>
       <div style="overflow-x:auto; margin-top:16px;">
         <table id="aptTable"><thead><tr>
-          <th>№</th><th>Етаж</th><th>m² / мазета</th><th>% общи</th><th>Лица</th><th>Деца</th><th>Жив.</th><th>Собственик</th><th>Телефон</th><th>Действия</th>
-        </tr></thead><tbody></tbody></table>
-      </div>
-
-      <h3 style="margin-top:40px;">Мазета</h3>
-      <p style="font-size:0.9rem; color:#6b7280;">Мазетата са отделни обекти. Могат да се свържат с апартамент, с потребител или и с двете.</p>
-      <button class="btn" id="btnAddBasement" onclick="showBasementForm()">+ Добави мазе</button>
-      <div id="basementForm" style="display:none; margin-top:16px; background:#f9fafb; padding:20px; border-radius:var(--radius); border:1px solid var(--border);"></div>
-      <div style="overflow-x:auto; margin-top:16px;">
-        <table id="basementTable"><thead><tr>
-          <th>№ мазе</th><th>Площ m²</th><th>% общи</th><th>Свързан апартамент</th><th>Свързан потребител</th><th>Действия</th>
+          <th>№</th><th>Етаж</th><th>m²</th><th>% общи</th><th>Лица</th><th>Деца</th><th>Жив.</th><th>Собственик</th><th>Телефон</th><th>Действия</th>
         </tr></thead><tbody></tbody></table>
       </div>
     </section>
@@ -896,19 +879,8 @@ async function load() {
 }
 function getDefaultData() {
   return {
-    settings: { feePerPerson: 8, feePerAnimal: 4, fundMin: 6.20, fundTotal: 0, salaryManager: 0, salaryCashier: 0, openCash: 0, openBank: 0, openFund: 0 },
-    apartments: [
-      {id:1, number:'1', floor:1, area:65.5, idealParts:3.2, persons:2, animals:1, ownerName:'Иван Петров', ownerPhone:'0888123456', ownerEmail:'ivan@example.com', residents:[{name:'Мария Петрова', phone:'0888111222'}]},
-      {id:2, number:'2', floor:1, area:58.0, idealParts:2.8, persons:1, animals:0, ownerName:'Георги Иванов', ownerPhone:'0899123456', ownerEmail:'georgi@example.com', residents:[]},
-      {id:3, number:'3', floor:2, area:82.3, idealParts:4.1, persons:3, animals:2, ownerName:'Анна Стоянова', ownerPhone:'0877123456', ownerEmail:'anna@example.com', residents:[{name:'Петър Стоянов', phone:'0877000111'}]},
-      {id:4, number:'4', floor:2, area:70.0, idealParts:3.5, persons:2, animals:0, ownerName:'Димитър Колев', ownerPhone:'0888222333', ownerEmail:'', residents:[]},
-      {id:5, number:'5', floor:3, area:95.0, idealParts:5.0, persons:4, animals:1, ownerName:'Елена Василева', ownerPhone:'0899333444', ownerEmail:'elena@example.com', residents:[]},
-      {id:6, number:'6', floor:3, area:50.0, idealParts:2.5, persons:1, animals:0, ownerName:'Необитаем', ownerPhone:'', ownerEmail:'', residents:[], uninhabited:true},
-      {id:7, number:'7', floor:4, area:75.5, idealParts:3.8, persons:2, animals:0, ownerName:'Борис Николов', ownerPhone:'0888444555', ownerEmail:'boris@example.com', residents:[]},
-      {id:8, number:'8', floor:4, area:84.0, idealParts:4.2, persons:3, animals:1, ownerName:'Светла Георгиева', ownerPhone:'0877555666', ownerEmail:'', residents:[]},
-      {id:9, number:'9', floor:5, area:60.0, idealParts:3.0, persons:2, animals:0, ownerName:'Кирил Димитров', ownerPhone:'0899666777', ownerEmail:'kiril@example.com', residents:[]},
-      {id:10, number:'10', floor:5, area:58.5, idealParts:2.9, persons:1, animals:0, ownerName:'Необитаем 2', ownerPhone:'', ownerEmail:'', residents:[], uninhabited:true}
-    ],
+    settings: { feePerPerson: 8, feePerAnimal: 4, feePerChild: 0, fundMin: 6.20, fundTotal: 0, salaryManager: 0, salaryCashier: 0, openCash: 0, openBank: 0, openFund: 0, adminPassword: 'admin' },
+    apartments: [],
     basements: [],
     payments: [],
     charges: [],
@@ -917,11 +889,16 @@ function getDefaultData() {
     documents: [],
     folders: ['Отчети', 'Протоколи от събрания', 'Оферти от фирми', 'Други документи'],
     balances: { cash: 0, bankCurrent: 0, bankFund: 0 },
-    users: [
-      { id: 1, username: 'owner', password: 'owner', role: 'owner', aptIds: [1] },
-      { id: 2, username: 'tenant', password: 'tenant', role: 'tenant', aptIds: [3] }
-    ]
+    users: [],
+    announcements: []
   };
+}
+async function hashPassword(password) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 async function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -940,7 +917,7 @@ function clearLocalData() {
   }
 }
 
-function doLogin() {
+async function doLogin() {
   if (!data) {
     alert('Данните още се зареждат. Опитай след секунда.');
     return;
@@ -948,12 +925,22 @@ function doLogin() {
   try {
     const user = document.getElementById('loginUser').value.trim().toLowerCase();
     const pass = document.getElementById('loginPass').value;
-    if (user === 'admin' && (pass === 'admin' || pass === (data.settings.adminPassword || 'admin'))) {
-      currentRole = 'admin';
-      currentUserAptIds = [];
+    const passHash = await hashPassword(pass);
+    if (user === 'admin') {
+      const stored = data.settings.adminPassword || 'admin';
+      const storedHash = stored.length === 64 ? stored : await hashPassword(stored);
+      if (passHash === storedHash || pass === stored) {
+        currentRole = 'admin';
+        currentUserAptIds = [];
+      } else {
+        alert('Грешен потребител или парола');
+        return;
+      }
     } else {
-      const found = (data.users || []).find(u => u.username.toLowerCase() === user && u.password === pass);
+      const found = (data.users || []).find(u => u.username.toLowerCase() === user);
       if (!found) { alert('Грешен потребител или парола'); return; }
+      const userHash = found.password.length === 64 ? found.password : await hashPassword(found.password);
+      if (passHash !== userHash && pass !== found.password) { alert('Грешен потребител или парола'); return; }
       currentRole = found.role;
       currentUserAptIds = found.aptIds || (found.aptId ? [found.aptId] : []);
       currentIsManager = !!found.isManager;
@@ -973,7 +960,7 @@ function logout() {
   document.getElementById('mainApp').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
 }
-function showChangePassword() {
+async function showChangePassword() {
   const oldPass = prompt('Въведи текущата парола:');
   if (!oldPass) return;
   const newPass = prompt('Въведи новата парола:');
@@ -984,8 +971,10 @@ function showChangePassword() {
   if (currentRole === 'admin') {
     if (!data.settings) data.settings = {};
     const stored = data.settings.adminPassword || 'admin';
-    if (oldPass !== stored && oldPass !== 'admin') return alert('Грешна текуща парола');
-    data.settings.adminPassword = newPass;
+    const storedHash = stored.length === 64 ? stored : await hashPassword(stored);
+    const oldHash = await hashPassword(oldPass);
+    if (oldHash !== storedHash && oldPass !== stored) return alert('Грешна текуща парола');
+    data.settings.adminPassword = await hashPassword(newPass);
   } else {
     const user = (data.users || []).find(u => u.username.toLowerCase() === document.getElementById('loginUser').value.trim().toLowerCase() || 
       (currentUserAptIds && u.aptIds && u.aptIds.some(id => currentUserAptIds.includes(id))));
@@ -1319,11 +1308,10 @@ function renderApts() {
   const tbody = document.querySelector('#aptTable tbody');
   tbody.innerHTML = data.apartments.map(a => {
     const total = getTotalIdealParts(a);
-    const basementCount = (data.basements || []).filter(b => b.aptId === a.id).length;
     return `
     <tr>
       <td><strong>${a.number}</strong></td><td>${a.floor}</td>
-      <td>${a.area||'-'} m²${basementCount ? '<br><small>' + basementCount + ' мазе' + (basementCount>1?'та':'') + '</small>' : ''}</td>
+      <td>${a.area||'-'} m²</td>
       <td>${a.idealParts}%${total > a.idealParts ? '<br><small style="color:#057a55;">общо: ' + total.toFixed(2) + '%</small>' : ''}</td>
       <td>${a.uninhabited ? '1 (необ.)' : a.persons}</td>
       <td>${a.children || '-'}</td>
@@ -1333,7 +1321,6 @@ function renderApts() {
       <td>${currentRole === 'admin' ? `<button class="btn small" onclick="editApt(${a.id})">Ред.</button> <button class="btn small red" onclick="delApt(${a.id})">Изтр.</button>` : (isAdmin ? `<button class="btn small" onclick="editApt(${a.id})">Ред.</button>` : '-')}</td>
     </tr>
   `}).join('');
-  renderBasements();
 }
 
 function showAptForm(apt=null) {
@@ -1348,10 +1335,10 @@ function showAptForm(apt=null) {
     <div class="form-row-3">
       <div><label>Номер</label><input id="fNum" value="${apt?.number||''}"></div>
       <div><label>Етаж</label><input type="number" id="fFloor" value="${apt?.floor||1}"></div>
-      <div><label>Квадратура (m²)</label><input type="number" step="0.1" id="fArea" value="${apt?.area||0}"></div>
+      <div><label>Квадратура (m²)</label><input type="number" step="0.01" id="fArea" value="${apt?.area||0}" oninput="recalcIdealParts()"></div>
     </div>
     <div class="form-row">
-      <div><label>% общи части (идеални части)</label><input type="number" step="0.01" id="fIdeal" value="${apt?.idealParts||0}"></div>
+      <div><label>% общи части (изчислява се автоматично)</label><input type="number" step="0.01" id="fIdeal" value="${apt?.idealParts||0}" readonly style="background:#f3f4f6;"></div>
       <div><label>Брой лица</label><input type="number" id="fPersons" value="${apt?.persons||1}"></div>
     </div>
     <div class="form-row">
@@ -1375,7 +1362,30 @@ function showAptForm(apt=null) {
   `;
 }
 function editApt(id) { showAptForm(data.apartments.find(a=>a.id===id)); }
-function delApt(id) { if(currentRole!=='admin' || !confirm('Изтриване?')) return; data.apartments = data.apartments.filter(a=>a.id!==id); save(); renderApts(); }
+function delApt(id) { if(currentRole!=='admin' || !confirm('Изтриване?')) return; data.apartments = data.apartments.filter(a=>a.id!==id); recalcAllIdealParts(); save(); renderApts(); }
+function recalcIdealParts() {
+  const area = +document.getElementById('fArea').value || 0;
+  const totalArea = data.apartments.reduce((s, a) => s + (a.area || 0), 0) + (area && !document.getElementById('fNum').value ? area : 0);
+  // Recalculate for all apartments including the current one being edited
+  const currentId = +document.getElementById('fNum').dataset.id || 0;
+  let sum = 0;
+  data.apartments.forEach(a => {
+    if (a.id !== currentId) sum += a.area || 0;
+  });
+  sum += area;
+  if (sum > 0) {
+    const pct = (area / sum) * 100;
+    document.getElementById('fIdeal').value = pct.toFixed(2);
+  }
+}
+function recalcAllIdealParts() {
+  const totalArea = data.apartments.reduce((s, a) => s + (a.area || 0), 0);
+  if (totalArea <= 0) return;
+  data.apartments.forEach(a => {
+    a.idealParts = +((a.area || 0) / totalArea * 100).toFixed(2);
+  });
+  save();
+}
 function saveApt(id) {
   if (currentRole !== 'admin') return;
   const ownerUserId = +document.getElementById('fOwnerUser').value || null;
@@ -1387,7 +1397,7 @@ function saveApt(id) {
     id: id || Date.now(),
     number: document.getElementById('fNum').value,
     floor: +document.getElementById('fFloor').value,
-    area: +document.getElementById('fArea').value,
+    area: +(+document.getElementById('fArea').value).toFixed(2),
     idealParts: +document.getElementById('fIdeal').value,
     persons: +document.getElementById('fPersons').value,
     animals: +document.getElementById('fAnimals').value,
@@ -1411,6 +1421,7 @@ function saveApt(id) {
     const i = data.apartments.findIndex(a=>a.id===id);
     data.apartments[i] = apt;
   } else data.apartments.push(apt);
+  recalcAllIdealParts();
   save(); document.getElementById('aptForm').style.display='none'; renderApts(); renderAddressBook();
 }
 
@@ -2593,7 +2604,7 @@ function renderUsers() {
     </table>
   ` : '<p>Няма създадени потребители</p>';
 }
-function addUser() {
+async function addUser() {
   if (currentRole !== 'admin') return;
   const username = document.getElementById('userName').value.trim();
   const password = document.getElementById('userPass').value;
@@ -2607,7 +2618,7 @@ function addUser() {
   data.users.push({
     id: Date.now(),
     username,
-    password,
+    password: await hashPassword(password),
     role,
     isManager: document.getElementById('userIsManager').checked,
     isCashier: document.getElementById('userIsCashier').checked,
