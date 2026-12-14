@@ -194,7 +194,7 @@ button.btn.small { padding: 6px 12px; font-size: 0.85rem; }
       </div>
       <div style="overflow-x:auto;">
         <table id="abTable"><thead><tr>
-          <th>№</th><th>Етаж</th><th>m²</th><th>% общи</th><th>Собственик</th><th id="colPhone">Тел.</th><th id="colEmail">Мейл</th><th>Живущи</th><th>Лица</th><th>Жив.</th>
+          <th>№</th><th>Етаж</th><th>m²</th><th>% общи</th><th>Собственик</th><th>Наемател</th><th id="colPhone">Тел.</th><th id="colEmail">Мейл</th><th>Живущи</th><th>Лица</th><th>Жив.</th>
         </tr></thead><tbody></tbody></table>
       </div>
     </section>
@@ -206,7 +206,7 @@ button.btn.small { padding: 6px 12px; font-size: 0.85rem; }
       <div id="aptForm" style="display:none; margin-top:16px; background:#f9fafb; padding:20px; border-radius:var(--radius); border:1px solid var(--border);"></div>
       <div style="overflow-x:auto; margin-top:16px;">
         <table id="aptTable"><thead><tr>
-          <th>№</th><th>Етаж</th><th>m² / мазета</th><th>% общи</th><th>Лица</th><th>Жив.</th><th>Собственик</th><th>Телефон</th><th>Действия</th>
+          <th>№</th><th>Етаж</th><th>m² / мазета</th><th>% общи</th><th>Лица</th><th>Деца</th><th>Жив.</th><th>Собственик</th><th>Телефон</th><th>Действия</th>
         </tr></thead><tbody></tbody></table>
       </div>
 
@@ -1042,8 +1042,8 @@ function applyRole() {
   document.getElementById('docUploadSection').style.display = isAdmin ? '' : 'none';
   document.getElementById('settingsForm').style.display = isAdmin ? '' : 'none';
   document.getElementById('announcementForm').style.display = isAdmin ? '' : 'none';
-  document.getElementById('colPhone').style.display = isAdmin ? '' : 'none';
-  document.getElementById('colEmail').style.display = isAdmin ? '' : 'none';
+  document.getElementById('colPhone').style.display = (isAdmin || currentRole === 'owner') ? '' : 'none';
+  document.getElementById('colEmail').style.display = (isAdmin || currentRole === 'owner') ? '' : 'none';
   const toggle = document.getElementById('viewToggle');
   const payToggle = document.getElementById('payViewToggle');
   if (toggle) toggle.style.display = isAdmin ? 'none' : 'block';
@@ -1208,9 +1208,9 @@ function renderAddressBook() {
   const q = (document.getElementById('abSearch').value || '').toLowerCase();
   const filter = document.getElementById('abFilter').value;
   const debtorsIds = new Set(getDebtors().map(d=>d.aptId));
-  const isAdmin = currentRole === 'admin';
+  const isAdmin = currentRole === 'admin' || currentRole === 'owner';
   let list = data.apartments.filter(a => {
-    const text = (a.number + ' ' + a.ownerName + ' ' + (isAdmin ? (a.ownerPhone||'') : '') + ' ' + (a.residents||[]).map(r=>r.name).join(' ')).toLowerCase();
+    const text = (a.number + ' ' + a.ownerName + ' ' + (a.tenantName || '') + ' ' + (isAdmin ? (a.ownerPhone||'') : '') + ' ' + (a.residents||[]).map(r=>r.name).join(' ')).toLowerCase();
     if (q && !text.includes(q)) return false;
     if (filter === 'animals' && !a.animals) return false;
     if (filter === 'uninhabited' && !a.uninhabited) return false;
@@ -1224,7 +1224,8 @@ function renderAddressBook() {
       <td><strong>${a.number}</strong></td><td>${a.floor}</td>
       <td><span class="badge area-badge">${a.area||'-'} m²</span></td>
       <td>${a.idealParts}%</td>
-      <td>${a.ownerName}</td>
+      <td>${a.ownerName || '-'}</td>
+      <td>${a.rented && a.tenantName ? a.tenantName : '-'}</td>
       <td style="display:${isAdmin?'':'none'}">${a.ownerPhone||'-'}</td>
       <td style="display:${isAdmin?'':'none'}">${a.ownerEmail||'-'}</td>
       <td>${(a.residents||[]).map(r=>r.name).join('<br>')||'-'}</td>
@@ -1325,6 +1326,7 @@ function renderApts() {
       <td>${a.area||'-'} m²${basementCount ? '<br><small>' + basementCount + ' мазе' + (basementCount>1?'та':'') + '</small>' : ''}</td>
       <td>${a.idealParts}%${total > a.idealParts ? '<br><small style="color:#057a55;">общо: ' + total.toFixed(2) + '%</small>' : ''}</td>
       <td>${a.uninhabited ? '1 (необ.)' : a.persons}</td>
+      <td>${a.children || '-'}</td>
       <td>${a.animals ? `<span class="badge animal">${a.animals}</span>` : '-'}</td>
       <td>${a.ownerName || '-'}${a.rented && a.tenantName ? '<br><small style="color:#6b7280;">Наемател: ' + a.tenantName + '</small>' : ''}</td>
       <td>${isAdmin ? (a.ownerPhone||'-') : '***'}</td>
@@ -1357,16 +1359,16 @@ function showAptForm(apt=null) {
       <div><label>Деца</label><input type="number" id="fChildren" value="${apt?.children||0}"></div>
       <div><label>Необитаем?</label><input type="checkbox" id="fUnin" ${apt?.uninhabited?'checked':''}></div>
     </div>
-    <label>Собственик (от потребители)</label>
+    <label>Собственик</label>
     <select id="fOwnerUser">${ownerOptions || '<option value="">Няма създадени собственици</option>'}</select>
     <div style="margin:12px 0;">
       <label><input type="checkbox" id="fRented" ${apt?.rented?'checked':''} onchange="document.getElementById('tenantBlock').style.display=this.checked?'block':'none'"> Под наем</label>
     </div>
     <div id="tenantBlock" style="display:${apt?.rented?'block':'none'}; background:#f9fafb; padding:12px; border-radius:8px; margin-bottom:12px;">
-      <label>Наемател (от потребители)</label>
+      <label>Наемател</label>
       <select id="fTenantUser">${tenantOptions || '<option value="">Няма създадени наематели</option>'}</select>
     </div>
-    <label>Живущи (име, телефон – по един на ред)</label>
+    <label>Живущи в апартамента (без акаунт – име, телефон – по един на ред)</label>
     <textarea id="fResidents" rows="3">${(apt?.residents||[]).map(r=>r.name+(r.phone?','+r.phone:'')).join('\n')}</textarea>
     <button class="btn green" onclick="saveApt(${apt?.id||0})">Запази</button>
     <button class="btn" onclick="document.getElementById('aptForm').style.display='none'">Отказ</button>
@@ -1740,8 +1742,14 @@ function getDebtors() {
   const byApt = {};
   // Group charges by apartment
   data.charges.forEach(c => {
-    if (currentRole === 'tenant' && c.aptId !== tenantAptId) return;
-    if (currentRole === 'owner' && viewMode === 'mine' && c.aptId !== ownerAptId) return;
+    if (currentRole === 'tenant') {
+      const myIds = getMyAptIds();
+      if (!myIds || !myIds.includes(c.aptId)) return;
+    }
+    if (currentRole === 'owner' && viewMode === 'mine') {
+      const myIds = getMyAptIds();
+      if (myIds && myIds.length && !myIds.includes(c.aptId)) return;
+    }
     if (!byApt[c.aptId]) byApt[c.aptId] = { apt: c.apt, charges: [] };
     byApt[c.aptId].charges.push(c);
   });
