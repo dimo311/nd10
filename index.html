@@ -1210,7 +1210,7 @@ function renderAddressBook() {
   const debtorsIds = new Set(getDebtors().map(d=>d.aptId));
   const isAdmin = currentRole === 'admin' || currentRole === 'owner';
   let list = data.apartments.filter(a => {
-    const text = (a.number + ' ' + a.ownerName + ' ' + (a.tenantName || '') + ' ' + (isAdmin ? (a.ownerPhone||'') : '') + ' ' + (a.residents||[]).map(r=>r.name).join(' ')).toLowerCase();
+    const text = (a.number + ' ' + a.ownerName + ' ' + (a.tenantName || '') + ' ' + (isAdmin ? (a.ownerPhone||'') : '') + ' ' + (a.residents||[]).map(r=>r.name + ' ' + (r.phone||'')).join(' ')).toLowerCase();
     if (q && !text.includes(q)) return false;
     if (filter === 'animals' && !a.animals) return false;
     if (filter === 'uninhabited' && !a.uninhabited) return false;
@@ -1228,7 +1228,7 @@ function renderAddressBook() {
       <td>${a.rented && a.tenantName ? a.tenantName : '-'}</td>
       <td style="display:${isAdmin?'':'none'}">${a.ownerPhone||'-'}</td>
       <td style="display:${isAdmin?'':'none'}">${a.ownerEmail||'-'}</td>
-      <td>${(a.residents||[]).map(r=>r.name).join('<br>')||'-'}</td>
+      <td>${(a.residents||[]).map(r=>r.name + (r.phone ? ' (' + r.phone + ')' : '')).join('<br>')||'-'}</td>
       <td>${a.uninhabited?'1 (необ.)':a.persons}</td>
       <td>${a.animals?`<span class="badge animal">${a.animals}</span>`:'-'}</td>
     </tr>
@@ -1359,14 +1359,14 @@ function showAptForm(apt=null) {
       <div><label>Деца</label><input type="number" id="fChildren" value="${apt?.children||0}"></div>
       <div><label>Необитаем?</label><input type="checkbox" id="fUnin" ${apt?.uninhabited?'checked':''}></div>
     </div>
-    <label>Собственик</label>
-    <select id="fOwnerUser">${ownerOptions || '<option value="">Няма създадени собственици</option>'}</select>
+    <label>Собственик (по желание)</label>
+    <select id="fOwnerUser"><option value="">-- без собственик --</option>${ownerOptions}</select>
     <div style="margin:12px 0;">
       <label><input type="checkbox" id="fRented" ${apt?.rented?'checked':''} onchange="document.getElementById('tenantBlock').style.display=this.checked?'block':'none'"> Под наем</label>
     </div>
     <div id="tenantBlock" style="display:${apt?.rented?'block':'none'}; background:#f9fafb; padding:12px; border-radius:8px; margin-bottom:12px;">
-      <label>Наемател</label>
-      <select id="fTenantUser">${tenantOptions || '<option value="">Няма създадени наематели</option>'}</select>
+      <label>Наемател (по желание)</label>
+      <select id="fTenantUser"><option value="">-- без наемател --</option>${tenantOptions}</select>
     </div>
     <label>Живущи в апартамента (без акаунт – име, телефон – по един на ред)</label>
     <textarea id="fResidents" rows="3">${(apt?.residents||[]).map(r=>r.name+(r.phone?','+r.phone:'')).join('\n')}</textarea>
@@ -2582,6 +2582,7 @@ function renderUsers() {
             <td>Ап. ${aptNums}</td>
             <td>
               <button class="btn small" onclick="editUser(${u.id})">Ред.</button>
+              <button class="btn small" onclick="assignToApt(${u.id})">Асоциирай с ап.</button>
               <button class="btn small" onclick="toggleRole(${u.id}, 'manager')">${u.isManager ? 'Махни управител' : 'Направи управител'}</button>
               <button class="btn small" onclick="toggleRole(${u.id}, 'cashier')">${u.isCashier ? 'Махни касиер' : 'Направи касиер'}</button>
               <button class="btn small red" onclick="deleteUser(${u.id})">Изтрий</button>
@@ -2651,6 +2652,43 @@ function deleteUser(id) {
   data.users = (data.users || []).filter(u => u.id !== id);
   save();
   renderUsers();
+}
+function assignToApt(userId) {
+  if (currentRole !== 'admin') return;
+  const user = (data.users || []).find(u => u.id === userId);
+  if (!user) return;
+  const aptNum = prompt('Номер на апартамент, към който да се асоциира:', '');
+  if (!aptNum) return;
+  const apt = data.apartments.find(a => a.number === aptNum);
+  if (!apt) return alert('Апартаментът не е намерен');
+  const asOwner = confirm('Да бъде ли собственик? (Отказ = наемател)');
+  if (asOwner) {
+    if (apt.ownerUserId && apt.ownerUserId !== user.id) {
+      if (!confirm('Апартаментът вече има собственик (' + (apt.ownerName || '') + '). Да се замени ли?')) return;
+    }
+    apt.ownerUserId = user.id;
+    apt.ownerName = user.fullName || user.username;
+    apt.ownerPhone = user.phone || '';
+    apt.ownerEmail = user.email || '';
+    if (!user.aptIds) user.aptIds = [];
+    if (!user.aptIds.includes(apt.id)) user.aptIds.push(apt.id);
+  } else {
+    if (apt.tenantUserId && apt.tenantUserId !== user.id) {
+      if (!confirm('Апартаментът вече има наемател (' + (apt.tenantName || '') + '). Да се замени ли?')) return;
+    }
+    apt.rented = true;
+    apt.tenantUserId = user.id;
+    apt.tenantName = user.fullName || user.username;
+    apt.tenantPhone = user.phone || '';
+    apt.tenantEmail = user.email || '';
+    if (!user.aptIds) user.aptIds = [];
+    if (!user.aptIds.includes(apt.id)) user.aptIds.push(apt.id);
+  }
+  save();
+  alert('Потребителят е асоцииран с апартамента');
+  renderUsers();
+  renderApts();
+  renderAddressBook();
 }
 function toggleRole(id, type) {
   if (currentRole !== 'admin') return;
