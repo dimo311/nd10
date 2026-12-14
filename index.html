@@ -2315,9 +2315,13 @@ function resetDatabase() {
     },
     openingApplied: false
   };
-  save();
-  alert('Базата е нулирана. Остава само админ акаунтът.');
-  location.reload();
+  save().then(() => {
+    localStorage.removeItem(STORAGE_KEY);
+    alert('Базата е нулирана. Остава само админ акаунтът.');
+    location.reload();
+  }).catch(err => {
+    alert('Грешка при нулиране: ' + err.message);
+  });
 }
 function exportBackup() {
   if (currentRole !== 'admin') return;
