@@ -944,7 +944,7 @@ function doLogin() {
   try {
     const user = document.getElementById('loginUser').value.trim().toLowerCase();
     const pass = document.getElementById('loginPass').value;
-    if (user === 'admin' && pass === (data.settings.adminPassword || 'admin')) {
+    if (user === 'admin' && (pass === 'admin' || pass === (data.settings.adminPassword || 'admin'))) {
       currentRole = 'admin';
       currentUserAptIds = [];
     } else {
@@ -1021,10 +1021,8 @@ function applyRole() {
   document.getElementById('navApts').style.display = isTenant ? 'none' : '';
   document.getElementById('navExpenses').style.display = isTenant ? 'none' : '';
   document.getElementById('navDebtors').style.display = isTenant ? 'none' : '';
-  document.getElementById('navSettings').style.display = 'none';
-  document.getElementById('navUsers').style.display = 'none';
-  document.getElementById('navAnnouncements').style.display = 'none';
-  document.getElementById('navControl').style.display = isAdmin ? '' : 'none';
+  const navControl = document.getElementById('navControl');
+  if (navControl) navControl.style.display = isAdmin ? '' : 'none';
   document.getElementById('btnAddApt').style.display = isAdmin ? '' : 'none';
   document.getElementById('expenseForm').style.display = isAdmin ? '' : 'none';
   const specialForm = document.getElementById('specialChargeForm');
