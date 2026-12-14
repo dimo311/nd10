@@ -982,7 +982,7 @@ function showChangePassword() {
   if (newPass !== confirmPass) return alert('Паролите не съвпадат');
 
   if (currentRole === 'admin') {
-    // Accept either the stored password or the default "admin"
+    if (!data.settings) data.settings = {};
     const stored = data.settings.adminPassword || 'admin';
     if (oldPass !== stored && oldPass !== 'admin') return alert('Грешна текуща парола');
     data.settings.adminPassword = newPass;
