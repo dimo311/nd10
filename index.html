@@ -535,6 +535,7 @@ button.btn.small { padding: 6px 12px; font-size: 0.85rem; }
         </div>
         <div><label>Банка фонд</label><input type="number" step="0.01" id="openFund"></div>
         <button class="btn green" onclick="saveSettings()">Запази всички настройки</button>
+        <button class="btn red" onclick="resetDatabase()" style="margin-left:12px;">Нулирай базата</button>
         <hr style="margin:24px 0; border:none; border-top:1px solid var(--border);">
         <h3>Бекъп на данните</h3>
         <p style="font-size:0.9rem; color:#6b7280;">Свали всички данни криптирани с парола. Без паролата файлът не може да се отвори.</p>
@@ -2279,6 +2280,44 @@ function delContract(index) {
   data.settings.contracts.splice(index, 1);
   save();
   renderContracts();
+}
+function resetDatabase() {
+  if (currentRole !== 'admin') return;
+  if (!confirm('Сигурен ли си? Това ще изтрие ВСИЧКИ данни (апартаменти, плащания, разходи, потребители и т.н.) и ще остави само админ акаунта.')) return;
+  if (!confirm('Последно потвърждение: всички данни ще бъдат изтрити безвъзвратно!')) return;
+  const adminPass = data.settings.adminPassword || 'admin';
+  data = {
+    apartments: [],
+    basements: [],
+    charges: [],
+    payments: [],
+    expenses: [],
+    documents: [],
+    folders: [],
+    announcements: [],
+    users: [],
+    balances: { cash: 0, bankCurrent: 0, bankFund: 0 },
+    settings: {
+      feePerPerson: 8,
+      feePerAnimal: 4,
+      feePerChild: 0,
+      fundMin: 6.20,
+      fundTotal: 0,
+      salaryManager: 0,
+      salaryCashier: 0,
+      openCash: 0,
+      openBank: 0,
+      openFund: 0,
+      adminPassword: adminPass,
+      buildingName: '',
+      buildingAddress: '',
+      buildingEntrance: ''
+    },
+    openingApplied: false
+  };
+  save();
+  alert('Базата е нулирана. Остава само админ акаунтът.');
+  location.reload();
 }
 function exportBackup() {
   if (currentRole !== 'admin') return;
